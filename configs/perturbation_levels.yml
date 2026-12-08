@@ -1,0 +1,12 @@
+# Written by the pilot: levels whose failure rate is in [0.2, 0.9] (see results/tables/pilot_failure_rates.csv)
+levels:
+  pole_length:
+  - 0.75
+  - 1.5
+  - 2.0
+  gravity:
+  - 15.0
+  - 30.0
+  - 50.0
+  obs_noise:
+  - 0.05

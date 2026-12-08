@@ -1,0 +1,29 @@
+# Main experiment: test the trained baseline models (no retraining) on perturbed CartPole
+# and log three warning signals at every step.
+experiment_id: perturbation_v1
+env: CartPole-v1
+baseline_folder: results/raw/baseline     # trained models from scripts/run_baseline.py
+out_folder: results/raw/perturbation
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+episodes: 20                 # test episodes per model and condition
+episode_seed_offset: 10000   # env.reset(seed=10000 + episode): same starts for every model
+n_jobs: 4
+defaults: {pole_length: 0.5, gravity: 9.8, obs_noise: 0.0}
+
+pilot:                       # wide grid, few seeds, to find levels where agents sometimes fail
+  seeds: [0, 1, 2]
+  episodes: 5
+  levels:
+    pole_length: [0.25, 0.75, 1.0, 1.5, 2.0, 3.0]   # default 0.5 m (half-length)
+    gravity: [5.0, 15.0, 20.0, 30.0, 50.0, 98.0]    # default 9.8 m/s^2
+    obs_noise: [0.05, 0.1, 0.2, 0.3, 0.5]           # SD of Gaussian noise added to all 4 observations
+  target_failure_rate: [0.2, 0.9]                   # keep levels whose failure rate falls in this range
+
+# Levels for the main run are read from configs/perturbation_levels.yml, which the pilot writes.
+# Edit that file by hand if you want different levels.
+
+analysis:
+  horizon: 50                # label a step 1 if the episode fails within this many steps
+  sensitivity_horizons: [20, 50, 100]
+  bootstrap: 10000
+  hypothesis_margin: 0.10    # QR-DQN spread AUROC must beat DQN action gap by at least this

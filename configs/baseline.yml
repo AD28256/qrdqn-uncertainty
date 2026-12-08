@@ -1,0 +1,17 @@
+# Baseline reproduction: QR-DQN and DQN on unmodified CartPole-v1.
+# Hyperparameters are RL Zoo's tuned defaults (rl_zoo3 2.9.2, hyperparams/qrdqn.yml and dqn.yml),
+# used unchanged. RL Zoo writes the full resolved hyperparameters of every run to
+# <run folder>/CartPole-v1/config.yml; scripts/analyse_baseline.py copies one per algorithm into configs/.
+experiment_id: baseline_v1
+env: CartPole-v1
+algos: [qrdqn, dqn]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+n_timesteps: 50000          # RL Zoo default for both algorithms on CartPole-v1
+eval_freq: 2500             # evaluate every 2,500 training steps (learning curve)
+eval_episodes: 10           # deterministic evaluation episodes per checkpoint
+device: cpu
+n_jobs: 4                   # runs in parallel; lower to 2 if the laptop gets too hot or slow
+log_folder: results/raw/baseline
+reference:                  # RL Zoo benchmark.md, 50k steps
+  qrdqn: {mean: 500.0, std: 0.0}
+  dqn: {mean: 500.0, std: 0.0}

@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-12-08T16:02:38",
+  "platform": "Windows-10-10.0.22621-SP0",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_count": 32,
+  "python": "3.10.22",
+  "stable_baselines3": "2.9.2",
+  "sb3_contrib": "2.9.2",
+  "rl_zoo3": "2.9.2",
+  "gymnasium": "1.4.0",
+  "torch": "2.14.1+cpu",
+  "numpy": "2.2.6"
+}

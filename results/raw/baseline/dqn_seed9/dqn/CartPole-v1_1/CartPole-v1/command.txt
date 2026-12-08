@@ -1,0 +1,1 @@
+C:\Users\Alienware\anaconda3\envs\rlcw\python.exe -m rl_zoo3.train --algo dqn --env CartPole-v1 --seed 9 -f results\raw\baseline\dqn_seed9 --eval-freq 2500 --eval-episodes 10 --device cpu
