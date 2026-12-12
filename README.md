@@ -8,9 +8,10 @@ QR-DQN and DQN agents are trained on Gymnasium `CartPole-v1` and then tested, wi
 
 - **Quantile spread** of QR-DQN (standard deviation of the 10 return quantiles of the chosen action) — the signal under study;
 - **Action gap** (best minus second-best action value), for DQN and QR-DQN — control 1;
-- **Ensemble disagreement** across 10 DQN seeds — control 2.
+- **Ensemble disagreement** across 10 DQN seeds — control 2;
+- **Distance to the boundary** max(|θ|/12°, |x|/2.4) from the observed state — control 3, zero cost.
 
-Each signal is scored by how well it predicts that the episode will fail within the next 50 steps (AUROC). A follow-up experiment then tests whether handing control to a simple rule-based controller when a signal fires reduces failures.
+Each signal is scored by how well it predicts that the episode will fail within the next 50 steps (AUROC), over all steps and, to remove drift over the episode, comparing steps only at the same time step (time-matched AUROC). A follow-up experiment then tests whether handing control to a simple rule-based controller when a signal fires reduces failures.
 
 ## Inherited and own work
 
@@ -60,6 +61,14 @@ python scripts/run_intervention.py
 python scripts/analyse_intervention.py              # Table 3, Fig. 5
 ```
 
+Physical baseline, within-episode AUROC and checkpoint check (added after feedback on the first draft):
+
+```
+run_update.bat
+```
+
+which runs `scripts/replay_states.py` (replays the deterministic test episodes to record the state, checks that every replayed episode matches the original, and plays RL Zoo's `best_model.zip` checkpoints), `scripts/analyse_states.py` (physical baseline, time-matched and within-episode AUROC with elapsed time as a reference; `results/tables/table4_physical_timing.md`, `physical_timing_tests.md`, Fig. 3 with the boundary line `figures/fig3_auroc_with_boundary`, Fig. 4 `figures/fig4_example_episode`). The paper uses these two figures; `analyse_perturbation.py` still writes the earlier `fig3_auroc` and `fig4_example_trace`, which are not used, and re-runs `analyse_perturbation.py` and `analyse_intervention.py`.
+
 Every analysis script reads only the raw files in `results/raw/`, so tables and figures can be regenerated without retraining by running the `analyse_*` scripts.
 
 ## Repository layout
@@ -71,6 +80,7 @@ Every analysis script reads only the raw files in `results/raw/`, so tables and 
 | `results/raw/baseline/` | training logs, evaluation files and trained models for each algorithm and seed; `system_info.json` |
 | `results/raw/perturbation/` | per-step signals and labels for the pilot and main tests (`.npz`) |
 | `results/raw/intervention/` | per-model results of the follow-up (`.csv`) |
+| `results/raw/states/` | replayed states and observations for every test step (`.npz`) |
 | `results/tables/` | all tables and statistical tests reported in the paper |
 | `figures/` | Figs. 1–5 |
 
@@ -88,19 +98,23 @@ Windows 11 laptop, Intel CPU (32 threads), PyTorch 2.14.1 CPU build, no GPU (det
 
 ## Main results
 
-| Signal | Mean AUROC over perturbed conditions [95% CI] |
-|---|---|
-| QR-DQN quantile spread | 0.71 [0.67, 0.76] |
-| DQN 10-seed ensemble | 0.71 [0.58, 0.84] |
-| QR-DQN action gap (large = warning, post hoc) | 0.69 [0.64, 0.74] |
-| DQN action gap (large = warning, post hoc) | 0.63 [0.57, 0.68] |
-| DQN action gap (small = warning, pre-registered) | 0.37 [0.32, 0.43] |
+| Signal | Mean AUROC, all steps [95% CI] | Time-matched [95% CI] |
+|---|---|---|
+| Elapsed steps t (reference), QR-DQN episodes | 0.53 [0.39, 0.66] | 0.50 |
+| QR-DQN quantile spread | 0.71 [0.67, 0.76] | 0.67 [0.65, 0.70] |
+| QR-DQN action gap (large = warning, post hoc) | 0.69 [0.65, 0.74] | 0.65 [0.62, 0.69] |
+| Distance to boundary, QR-DQN episodes | 0.70 [0.63, 0.77] | 0.66 [0.61, 0.71] |
+| Elapsed steps t (reference), DQN episodes | 0.69 [0.59, 0.80] | 0.50 |
+| DQN 10-seed ensemble | 0.71 [0.59, 0.84] | 0.65 [0.53, 0.78] |
+| DQN action gap (large = warning, post hoc) | 0.63 [0.57, 0.68] | 0.57 [0.54, 0.60] |
+| Distance to boundary, DQN episodes | 0.72 [0.62, 0.82] | 0.68 [0.57, 0.80] |
+| DQN action gap (small = warning, stated in advance) | 0.37 [0.32, 0.43] | – |
 
-In the follow-up, switching to the rule when any signal fired increased failures compared with switching at random steps at the same rate (by 13–32 percentage points). Full results are in `results/tables/`.
+The spread matches the ensemble and the zero-cost distance to the boundary, and still warns when time is controlled, but no better than its own agent's action gap (difference 0.02 [-0.01, 0.05]). A within-episode AUROC is also written to `table4_physical_timing.md`; it is confounded by time (elapsed steps score 1.0) and is not used for conclusions. In the follow-up, switching to the rule when any signal fired increased failures compared with switching at random steps at the same rate (by 13–32 percentage points). Full results are in `results/tables/`.
 
 ## Limitations
 
-The reproduction of RL Zoo's scores is partial, because SB3 performs further updates after the last evaluation, so saved models differ from evaluated ones. DQN agents were weaker than QR-DQN agents. The reversed reading of the action gap was chosen after seeing the data. The study uses one environment, ten seeds and 20 episodes per condition; the follow-up uses one fallback and one threshold and does not log why each episode ended. These are simulation results, not clinical evidence.
+The reproduction of RL Zoo's scores is partial, because SB3 performs further updates after the last evaluation, so saved models differ from evaluated ones. DQN agents were weaker than QR-DQN agents. The reversed reading of the action gap, the physical baseline and the time-matched and within-episode AUROCs were added after the first results. The standard AUROC is partly confounded by time (elapsed steps alone score 0.69 on DQN's episodes). The hypotheses were written in a project plan (main experiment) and in `configs/intervention.yml` (follow-up) before the corresponding runs, but were committed together with the results, so the repository history alone cannot prove the order. The study uses one environment, ten seeds and 20 episodes per condition; the follow-up uses one fallback and one threshold and does not log why each episode ended. These are simulation results, not clinical evidence.
 
 ## Use of generative AI
 
