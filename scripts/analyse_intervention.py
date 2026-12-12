@@ -18,10 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 LABELS = {"qrdqn_spread": "QR-DQN quantile spread", "qrdqn_gap": "QR-DQN action gap",
           "dqn_gap": "DQN action gap", "dqn_ensemble": "DQN 10-seed ensemble"}
 AGENT_OF = {"qrdqn_spread": "qrdqn", "qrdqn_gap": "qrdqn", "dqn_gap": "dqn", "dqn_ensemble": "dqn"}
-rng = np.random.default_rng(0)
 
 
 def ci(v, n=10000):
+    """Mean and 95% percentile bootstrap CI over seeds. A fresh generator with a fixed seed is used for every
+    call, so the same data always give the same interval (e.g. the 'Agent alone' column in every row)."""
+    rng = np.random.default_rng(0)
     v = np.asarray(v, float)
     v = v[~np.isnan(v)]
     if len(v) == 0:

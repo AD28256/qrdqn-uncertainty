@@ -6,7 +6,7 @@ Usage (repository root, rlcw environment):
 Reads   results/raw/perturbation/main/*.npz
 Writes  results/tables/table2_auroc.md/.csv, auroc_per_seed.csv, horizon_sensitivity.md,
         hypothesis_test.md, main_failure_summary.csv
-        figures/fig2_difficulty.pdf, fig3_auroc.pdf, fig4_example_trace.pdf (+ .png)
+        figures/fig2_difficulty.pdf (mean, 95% bootstrap CI), fig3_auroc.pdf, fig4_example_trace.pdf (+ .png)
 """
 import argparse
 import csv
@@ -124,6 +124,7 @@ def main():
 
     # ---------------- difficulty of each condition (failure rate, return)
     diff = {}
+    fr_seeds = {}  # algo, condition -> failure rate of each seed (for Fig. 2 intervals)
     with open(tables / "main_failure_summary.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["algo", "condition", "failure_rate_mean", "failure_rate_sd", "return_mean", "return_sd"])
@@ -137,6 +138,7 @@ def main():
                     fr.append(d["failed"][m].mean())
                     ret.append(d["ep_len"][m].mean())
                 diff[(algo, ci)] = (np.mean(fr), np.std(fr), np.mean(ret), np.std(ret))
+                fr_seeds[(algo, ci)] = fr
                 w.writerow([algo, name, *[f"{x:.3f}" for x in diff[(algo, ci)]]])
 
     # ---------------- Table 1b: the saved final models on unmodified CartPole
@@ -218,25 +220,30 @@ def main():
 
     kinds_present = [k for k in KINDS if k in kinds]
 
-    # ---------------- Figure 2: failure rate vs level
+    # ---------------- Figure 2: failure rate vs level (mean over seeds, 95% bootstrap CI)
+    fig_rng = np.random.default_rng(1)  # separate generator, so the tables above are unchanged
     fig, axes = plt.subplots(1, len(kinds_present), figsize=(7.2, 2.3), sharey=True, squeeze=False)
     for ax, kind in zip(axes[0], kinds_present):
         idx = [i for i, k in enumerate(kinds) if k == kind]
         x = [levels[i] for i in idx]
         for algo, col, lab in [("qrdqn", "#1b6ca8", "QR-DQN"), ("dqn", "#d1495b", "DQN")]:
             y = [diff[(algo, i)][0] for i in idx]
-            e = [diff[(algo, i)][1] for i in idx]
+            cis = [boot_ci(fr_seeds[(algo, i)], acfg["bootstrap"], fig_rng) for i in idx]  # 95% CI over seeds
+            e = [[m - lo for m, lo, hi in cis], [hi - m for m, lo, hi in cis]]
             ax.errorbar(x, y, yerr=e, color=col, marker="o", ms=3, lw=1.2, capsize=2, label=lab)
         ax.set_xlabel(KINDS[kind])
         ax.set_ylim(-0.03, 1.03)
-    axes[0][0].set_ylabel("Failure rate (mean ± SD over seeds)")
+        if len(x) == 1:
+            ax.set_xticks(x)
+            ax.set_xlim(x[0] * 0.5, x[0] * 1.5)
+    axes[0][0].set_ylabel("Failure rate")
     axes[0][0].legend(fontsize=7, frameon=False)
     fig.tight_layout()
     for ext in ["pdf", "png"]:
         fig.savefig(figs / f"fig2_difficulty.{ext}", dpi=300)
 
     # ---------------- Figure 3: AUROC vs level
-    fig, axes = plt.subplots(1, len(kinds_present), figsize=(7.2, 2.6), sharey=True, squeeze=False)
+    fig, axes = plt.subplots(1, len(kinds_present), figsize=(7.2, 3.0), sharey=True, squeeze=False)
     for ax, kind in zip(axes[0], kinds_present):
         idx = [i for i, k in enumerate(kinds) if k == kind]
         x = np.array([levels[i] for i in idx], dtype=float)
@@ -252,9 +259,13 @@ def main():
         ax.axhline(0.5, color="grey", ls="--", lw=0.8)
         ax.set_xlabel(KINDS[kind])
         ax.set_ylim(0.0, 1.0)
-    axes[0][0].set_ylabel(f"AUROC, failure within {acfg['horizon']} steps")
-    axes[0][-1].legend(fontsize=6, frameon=False, loc="lower right")
-    fig.tight_layout()
+        if len(x) == 1:
+            ax.set_xticks(x)
+            ax.set_xlim(x[0] * 0.5, x[0] * 1.5)
+    axes[0][0].set_ylabel(f"AUROC (H = {acfg['horizon']})")
+    handles, labs = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labs, loc="lower center", ncol=2, fontsize=7, frameon=False)
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
     for ext in ["pdf", "png"]:
         fig.savefig(figs / f"fig3_auroc.{ext}", dpi=300)
 
