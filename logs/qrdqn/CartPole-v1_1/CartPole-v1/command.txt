@@ -1,0 +1,1 @@
+python -m rl_zoo3.train --algo qrdqn --env CartPole-v1 --seed 0 -f logs
