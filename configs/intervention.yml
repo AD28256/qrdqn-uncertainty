@@ -1,0 +1,21 @@
+# Follow-up experiment (added 12 Dec 2026, written before running):
+# when a warning signal fires, hand that step to the Lecture 5 rule (push right if theta + 0.5*omega > 0).
+# Hypothesis: at the same number of hand-overs, switching when QR-DQN's quantile spread fires
+# leads to fewer failures than switching at random steps.
+experiment_id: intervention_v1
+env: CartPole-v1
+baseline_folder: results/raw/baseline           # trained models (unchanged)
+main_folder: results/raw/perturbation/main      # nominal-condition signals, used only to set thresholds
+out_folder: results/raw/intervention
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+episodes: 20
+episode_seed_offset: 10000       # same starts as the main experiment
+threshold_percentile: 90         # alarm fires on the top 10% of each model's own nominal-condition signal
+n_jobs: 4
+defaults: {pole_length: 0.5, gravity: 9.8, obs_noise: 0.0}
+# signals: name -> (agent, how to read it from agent.step(); larger = alarm)
+signals:
+  qrdqn_spread: [qrdqn, spread_sd]
+  qrdqn_gap: [qrdqn, gap]        # direction from the main experiment: a larger gap preceded failure
+  dqn_gap: [dqn, gap]
+  dqn_ensemble: [dqn, ensemble_sd]

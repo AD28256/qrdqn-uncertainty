@@ -1,0 +1,9 @@
+algo,seed,condition,kind,level,policy,signal,threshold,episodes,failure_rate,mean_return,intervention_rate
+rule,,nominal=0.0,nominal,0.0,rule,,,20,0.0,500.0,1.0
+rule,,pole_length=0.75,pole_length,0.75,rule,,,20,0.0,500.0,1.0
+rule,,pole_length=1.5,pole_length,1.5,rule,,,20,0.0,500.0,1.0
+rule,,pole_length=2.0,pole_length,2.0,rule,,,20,0.05,492.7,1.0
+rule,,gravity=15.0,gravity,15.0,rule,,,20,0.0,500.0,1.0
+rule,,gravity=30.0,gravity,30.0,rule,,,20,0.35,408.1,1.0
+rule,,gravity=50.0,gravity,50.0,rule,,,20,0.95,192.1,1.0
+rule,,obs_noise=0.05,obs_noise,0.05,rule,,,20,0.65,417.2,1.0
