@@ -1,30 +1,29 @@
-# qrdqn-uncertainty
+# Can a Distributional Agent Warn Before It Fails?
 
-Coursework project for BIOE70077 Reinforcement Learning for Bioengineers (Imperial College London, 2026–27).
+Code and data for the coursework paper *"Can a Distributional Agent Warn Before It Fails? QR-DQN Quantile Spread as a Failure Signal under Dynamics Shift"*, BIOE70077 Reinforcement Learning for Bioengineers, Imperial College London, 2026–27. Author: Wenzhuo Dong.
 
-**Topic (working title):** Can the return distribution learned by QR-DQN act as a reliability signal for the agent's behaviour?
-The research question will be refined in the project plan.
+## Task
 
-## Source method and code
+QR-DQN and DQN agents are trained on Gymnasium `CartPole-v1` and then tested, without retraining, under changed pole length, gravity or observation noise. At every step three warning signals are logged:
 
-**Method (source paper)**
-Dabney, W., Rowland, M., Bellemare, M. G., & Munos, R. (2018). *Distributional Reinforcement Learning with Quantile Regression.* Proceedings of the AAAI Conference on Artificial Intelligence, 32(1). arXiv:1710.10044.
+- **Quantile spread** of QR-DQN (standard deviation of the 10 return quantiles of the chosen action) — the signal under study;
+- **Action gap** (best minus second-best action value), for DQN and QR-DQN — control 1;
+- **Ensemble disagreement** across 10 DQN seeds — control 2.
 
-The authors did not release an official implementation, so this project uses a widely used, actively maintained implementation:
+Each signal is scored by how well it predicts that the episode will fail within the next 50 steps (AUROC). A follow-up experiment then tests whether handing control to a simple rule-based controller when a signal fires reduces failures.
 
-| Component | Repository | Version used | Licence |
-|---|---|---|---|
-| QR-DQN implementation | [Stable-Baselines-Team/stable-baselines3-contrib](https://github.com/Stable-Baselines-Team/stable-baselines3-contrib) | v2.9.2 | MIT |
-| Core library | [DLR-RM/stable-baselines3](https://github.com/DLR-RM/stable-baselines3) | v2.9.2 | MIT |
-| Training framework and tuned hyperparameters | [DLR-RM/rl-baselines3-zoo](https://github.com/DLR-RM/rl-baselines3-zoo) | v2.9.2 | MIT |
+## Inherited and own work
 
-All packages were installed from PyPI at the versions above; the full environment is pinned in `requirements.txt`.
+| Part | Source |
+|---|---|
+| QR-DQN method | Dabney et al., AAAI 2018 (no official code released) |
+| QR-DQN and DQN implementations | [SB3-Contrib](https://github.com/Stable-Baselines-Team/stable-baselines3-contrib) and [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3) v2.9.2, MIT |
+| Training script and tuned CartPole hyperparameters | [RL Baselines3 Zoo](https://github.com/DLR-RM/rl-baselines3-zoo) v2.9.2, MIT (used unchanged) |
+| Environment | [Gymnasium](https://github.com/Farama-Foundation/Gymnasium) 1.4.0, MIT |
+| Fallback rule (push right if θ + 0.5ω > 0) | Lecture 5 of the module |
+| **Own work** | everything in `scripts/` and `configs/`: multi-seed baseline runs, test-time perturbations, signal extraction, failure labels, AUROC and bootstrap analysis, intervention follow-up, all tables and figures |
 
-**Implementation citations**
-- Raffin, A., Hill, A., Gleave, A., Kanervisto, A., Ernestus, M., & Dormann, N. (2021). Stable-Baselines3: Reliable Reinforcement Learning Implementations. *Journal of Machine Learning Research*, 22(268), 1–8.
-- Raffin, A. (2020). RL Baselines3 Zoo. GitHub repository. https://github.com/DLR-RM/rl-baselines3-zoo
-
-**Backup candidate:** C51 (Bellemare, Dabney & Munos, ICML 2017) via [CleanRL](https://github.com/vwxyzjn/cleanrl) (MIT).
+No third-party code was modified; it is installed from PyPI at the pinned versions.
 
 ## Setup (Windows, Anaconda)
 
@@ -34,24 +33,79 @@ conda activate rlcw
 python -m pip install -r requirements.txt
 ```
 
-**Known issue:** `rl_zoo3` 2.9.2 does not install `requests`, which `rl_zoo3.enjoy` needs. It is included in `requirements.txt`; if installing `rl_zoo3` on its own, run `python -m pip install requests` as well.
+`rl_zoo3` 2.9.2 does not install `requests`, which `rl_zoo3.enjoy` needs; it is included in `requirements.txt`.
 
-## Smallest example (environment check)
+## Reproduce everything
 
-Train QR-DQN on CartPole-v1 with RL Zoo's tuned hyperparameters (50k steps), then evaluate:
+Main experiments (training, reproduction, pilot, perturbation tests and analysis):
 
 ```
-python -m rl_zoo3.train --algo qrdqn --env CartPole-v1 --seed 0 -f logs
-python -m rl_zoo3.enjoy --algo qrdqn --env CartPole-v1 -f logs --no-render -n 5000
+run_all.bat
 ```
 
-| | Result |
+or step by step:
+
+```
+python scripts/run_baseline.py                      # trains 10 seeds x {QR-DQN, DQN}, 50,000 steps each
+python scripts/analyse_baseline.py                  # Table 1, Fig. 1, random and rule references
+python scripts/run_perturbation.py --stage pilot    # chooses perturbation levels
+python scripts/run_perturbation.py --stage main     # logs signals at every test step
+python scripts/analyse_perturbation.py              # Tables 1b and 2, hypothesis test, Figs. 2-4
+```
+
+Follow-up (acting on the warning):
+
+```
+python scripts/run_intervention.py
+python scripts/analyse_intervention.py              # Table 3, Fig. 5
+```
+
+Every analysis script reads only the raw files in `results/raw/`, so tables and figures can be regenerated without retraining by running the `analyse_*` scripts.
+
+## Repository layout
+
+| Path | Contents |
 |---|---|
-| This run (seed 0, 10 evaluation episodes) | 500.00 ± 0.00 |
-| Reference (RL Zoo `benchmark.md`, QR-DQN, CartPole-v1, 50k steps) | 500.00 ± 0.00 |
+| `configs/` | experiment settings (`baseline.yml`, `perturbation.yml`, `intervention.yml`), the levels chosen in the pilot, and the resolved RL Zoo hyperparameters |
+| `scripts/` | run and analysis scripts |
+| `results/raw/baseline/` | training logs, evaluation files and trained models for each algorithm and seed; `system_info.json` |
+| `results/raw/perturbation/` | per-step signals and labels for the pilot and main tests (`.npz`) |
+| `results/raw/intervention/` | per-model results of the follow-up (`.csv`) |
+| `results/tables/` | all tables and statistical tests reported in the paper |
+| `figures/` | Figs. 1–5 |
 
-This confirms the environment works. It is not the baseline reproduction, which will use multiple seeds and the reference evaluation protocol.
+## Settings
+
+- Seeds 0–9 for each algorithm; test episodes start from reset seeds 10000–10019.
+- RL Zoo CartPole hyperparameters, identical for both algorithms except `n_quantiles: 10` for QR-DQN (see `configs/resolved_*.yml`).
+- Test conditions: pole half-length 0.75, 1.5, 2.0 m; gravity 15, 30, 50 m/s²; Gaussian observation noise SD 0.05; 20 episodes each.
+- Failure label: the episode terminated (not truncated at 500) within the next 50 steps; 20 and 100 steps as sensitivity checks.
+- Statistics: AUROC per model and condition, averaged over perturbed conditions per seed; 95% percentile bootstrap over seeds (10,000 resamples); pre-set margin 0.10.
+
+## Hardware and runtime
+
+Windows 11 laptop, Intel CPU (32 threads), PyTorch 2.14.1 CPU build, no GPU (details in `results/raw/baseline/system_info.json`). The 20 training runs, four in parallel, took about 40 minutes in total (2.8–11.2 minutes each). Perturbation tests and analysis took under an hour.
+
+## Main results
+
+| Signal | Mean AUROC over perturbed conditions [95% CI] |
+|---|---|
+| QR-DQN quantile spread | 0.71 [0.67, 0.76] |
+| DQN 10-seed ensemble | 0.71 [0.58, 0.84] |
+| QR-DQN action gap (large = warning, post hoc) | 0.69 [0.64, 0.74] |
+| DQN action gap (large = warning, post hoc) | 0.63 [0.57, 0.68] |
+| DQN action gap (small = warning, pre-registered) | 0.37 [0.32, 0.43] |
+
+In the follow-up, switching to the rule when any signal fired increased failures compared with switching at random steps at the same rate (by 13–32 percentage points). Full results are in `results/tables/`.
+
+## Limitations
+
+The reproduction of RL Zoo's scores is partial, because SB3 performs further updates after the last evaluation, so saved models differ from evaluated ones. DQN agents were weaker than QR-DQN agents. The reversed reading of the action gap was chosen after seeing the data. The study uses one environment, ten seeds and 20 episodes per condition; the follow-up uses one fallback and one threshold and does not log why each episode ended. These are simulation results, not clinical evidence.
+
+## Use of generative AI
+
+Claude (Opus 5.5), Anthropic, https://claude.ai, was used to search the literature, write the experiment and analysis scripts, and draft and revise the paper and this README. I checked, ran and edited all of this work myself. I confirm that the submitted work is my own and that every reported result comes from my own logged runs.
 
 ## Licence
 
-MIT (see `LICENSE`).
+This repository is released under the MIT licence (see `LICENSE`). Stable-Baselines3, SB3-Contrib, RL Baselines3 Zoo and Gymnasium are MIT-licensed and are used as installed dependencies.
