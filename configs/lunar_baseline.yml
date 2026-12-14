@@ -1,0 +1,18 @@
+# LunarLander extension: train QR-DQN and DQN on unmodified LunarLander-v3 (see PREREGISTRATION_lunarlander.md).
+# Hyperparameters are RL Zoo 2.9.2's tuned defaults for LunarLander-v3 (hyperparams/qrdqn.yml and dqn.yml),
+# used unchanged, 100,000 environment steps each. RL Zoo writes the resolved settings of every run to
+# <run folder>/LunarLander-v3/config.yml.
+experiment_id: lunar_baseline_v1
+env: LunarLander-v3
+algos: [qrdqn, dqn]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+n_timesteps: 100000         # RL Zoo default for both algorithms (not passed on; recorded here)
+eval_freq: 10000            # evaluate every 10,000 training steps (learning curve)
+eval_episodes: 10
+device: cpu
+n_jobs: 5                   # runs in parallel
+threads_per_run: 4          # CPU threads per run (5 x 4 = 20 of the laptop's 32)
+log_folder: results/raw/lunar/baseline
+reference:                  # SB3-Contrib documentation, LunarLander results
+  qrdqn: {mean: 168.0, std: 39.0}
+  dqn: {mean: 195.0, std: 28.0}

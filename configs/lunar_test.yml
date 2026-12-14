@@ -1,0 +1,28 @@
+# LunarLander extension: test-time shifts and signal logging (see PREREGISTRATION_lunarlander.md).
+env: LunarLander-v3
+baseline_folder: results/raw/lunar/baseline
+out_folder: results/raw/lunar/test
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+episodes: 20                 # per model and condition (main stage)
+episode_seed_offset: 10000   # reset seeds 10000-10019, the same for every model
+n_jobs: 8                    # test processes in parallel (1 CPU thread each)
+defaults:                    # Gymnasium LunarLander-v3 defaults
+  gravity: -10.0
+  wind_power: 0.0
+  turbulence_power: 0.0
+  obs_noise: 0.0
+pilot:                       # candidate levels; only failure rates are used to choose among them
+  seeds: [0, 1, 2]
+  episodes: 5
+  target_failure_rate: [0.2, 0.9]
+  max_levels_per_family: 3
+  levels:
+    gravity: [-2.0, -5.0, -11.99]       # environment limit is -12 < gravity < 0
+    wind_power: [5.0, 10.0, 15.0, 20.0] # enable_wind=True, no turbulence
+    turbulence_power: [0.5, 1.0, 2.0]   # enable_wind=True, no wind
+    obs_noise: [0.05, 0.1, 0.2]         # Gaussian noise SD added to all 8 observations
+analysis:                    # fixed in advance
+  horizon: 50
+  sensitivity_horizons: [20, 50, 100]
+  bootstrap: 10000
+  impact_floor: 0.05         # impact risk = max(0, -v_y) / max(y, impact_floor)

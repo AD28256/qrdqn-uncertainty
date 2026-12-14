@@ -1,8 +1,9 @@
-"""Train QR-DQN and DQN on CartPole-v1 for every seed in configs/baseline.yml.
+"""Train QR-DQN and DQN for every seed in a config (CartPole: configs/baseline.yml; LunarLander: configs/lunar_baseline.yml).
 
 Usage (from the repository root, inside the rlcw environment):
     python scripts/run_baseline.py
     python scripts/run_baseline.py --dry-run      # print the commands only
+    python scripts/run_baseline.py --config configs/lunar_baseline.yml
 
 Each run gets its own folder results/raw/baseline/<algo>_seed<k>/ so parallel runs never collide.
 Finished runs are recorded in results/raw/baseline/run_log.csv and skipped if you rerun the script,
@@ -85,8 +86,9 @@ def main():
     def run(job):
         algo, seed = job
         env = os.environ.copy()
-        env["OMP_NUM_THREADS"] = "1"  # one CPU thread per run, so parallel runs do not fight
-        env["MKL_NUM_THREADS"] = "1"
+        threads = str(cfg.get("threads_per_run", 1))  # CartPole: 1 thread per run (default)
+        env["OMP_NUM_THREADS"] = threads  # so parallel runs do not fight over the CPU
+        env["MKL_NUM_THREADS"] = threads
         start = time.time()
         print(f"[{datetime.now():%H:%M:%S}] start {algo} seed {seed}", flush=True)
         with open(out / "stdout" / f"{algo}_seed{seed}.txt", "w", encoding="utf-8") as log:
