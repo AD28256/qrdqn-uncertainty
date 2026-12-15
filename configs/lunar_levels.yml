@@ -1,0 +1,15 @@
+# Written by scripts/lunar_test.py --stage pilot from failure rates only (target 0.2-0.9; see results/raw/lunar/test/pilot/pilot_failure_rates.csv)
+levels:
+  gravity:
+  - -2.0
+  wind_power:
+  - 10.0
+  - 15.0
+  - 20.0
+  turbulence_power:
+  - 1.0
+  - 2.0
+  obs_noise:
+  - 0.05
+  - 0.1
+  - 0.2

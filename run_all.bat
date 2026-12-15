@@ -16,11 +16,11 @@ python scripts\run_perturbation.py --stage main || goto :error
 echo === 5/5 Analysis: Table 2, hypothesis test, Figures 2-4 ===
 python scripts\analyse_perturbation.py || goto :error
 echo.
-echo ALL DONE. Send Claude: results\tables\table1_baseline.md, results\tables\pilot_failure_rates.csv,
+echo ALL DONE. Main results: results\tables\table1_baseline.md, results\tables\pilot_failure_rates.csv,
 echo results\tables\table2_auroc.md, results\tables\hypothesis_test.md and the figures folder.
 goto :eof
 
 :error
 echo.
-echo STOPPED WITH AN ERROR. Take a screenshot of the red text above and send it to Claude.
+echo STOPPED WITH AN ERROR. See the message above.
 exit /b 1

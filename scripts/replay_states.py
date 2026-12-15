@@ -183,7 +183,7 @@ def main():
         f.write("\n")
     print("\nWrote results/raw/states/, results/tables/replay_check.md and saved_vs_best_models.md")
     if not all(c[2] for c in checks):
-        print("WARNING: some replays differ from the main run - send results/tables/replay_check.md to Claude.")
+        print("WARNING: some replays differ from the main run - see results/tables/replay_check.md.")
 
 
 if __name__ == "__main__":

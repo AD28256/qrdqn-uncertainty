@@ -1,0 +1,1 @@
+C:\Users\Alienware\anaconda3\envs\rlcw\python.exe -m rl_zoo3.train --algo dqn --env LunarLander-v3 --seed 8 -f results\raw\lunar\baseline\dqn_seed8 --eval-freq 10000 --eval-episodes 10 --device cpu

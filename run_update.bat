@@ -9,9 +9,9 @@ python scripts\analyse_perturbation.py || goto :error
 echo === 4/4 Re-making Table 3 with fixed bootstrap seed ===
 python scripts\analyse_intervention.py || goto :error
 echo.
-echo ALL DONE. Send Claude these files from results\tables: table4_physical_timing.md, physical_timing_tests.md,
+echo ALL DONE. New results in results\tables: table4_physical_timing.md, physical_timing_tests.md,
 echo replay_check.md, saved_vs_best_models.md, table3_intervention.md, and figures\fig4_example_episode.png
 goto :eof
 :error
-echo STOPPED WITH AN ERROR. Take a screenshot and send it to Claude.
+echo STOPPED WITH AN ERROR. See the message above.
 exit /b 1

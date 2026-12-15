@@ -1,0 +1,15 @@
+family,level,mean_failure_rate
+gravity,-11.99,0.167
+gravity,-5.0,0.100
+gravity,-2.0,0.333
+nominal,0.0,0.133
+obs_noise,0.05,0.267
+obs_noise,0.1,0.367
+obs_noise,0.2,0.867
+turbulence_power,0.5,0.133
+turbulence_power,1.0,0.267
+turbulence_power,2.0,0.600
+wind_power,5.0,0.167
+wind_power,10.0,0.267
+wind_power,15.0,0.400
+wind_power,20.0,0.500

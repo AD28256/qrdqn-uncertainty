@@ -10,8 +10,8 @@ python scripts\lunar_test.py --stage main || goto :error
 echo === 4/4 Analysis ===
 python scripts\lunar_analyse.py || goto :error
 echo.
-echo ALL DONE. Send Claude the files results\tables\lunar_*.md and figures\lunar_fig_*.png
+echo ALL DONE. Results are in results\tables\lunar_*.md and figures\lunar_fig_*.png
 goto :eof
 :error
-echo STOPPED WITH AN ERROR. Take a screenshot and send it to Claude.
+echo STOPPED WITH AN ERROR. See the message above.
 exit /b 1
