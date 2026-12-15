@@ -102,6 +102,27 @@ Every analysis script reads only the raw files in `results/raw/`, so tables and 
 | `results/tables/` | all tables and statistical tests reported in the paper |
 | `figures/` | all figures; the paper uses `fig2_difficulty`, `fig3_auroc_with_boundary`, `fig4_example_episode`, `fig5_intervention`, `lunar_fig_auroc` and `lunar_fig_example_episode` |
 
+## Which script makes each table and figure in the paper
+
+| In the paper | File | Script |
+|---|---|---|
+| Table I | `results/tables/table1_baseline.md` (last evaluation), `table1b_final_models_nominal.md` (saved models) | `analyse_baseline.py`, `analyse_perturbation.py` |
+| Table II | `results/tables/table2_auroc.md`, `hypothesis_test.md`, `horizon_sensitivity.md` | `analyse_perturbation.py` |
+| Table III | `results/tables/table4_physical_timing.md`, `physical_timing_tests.md` | `analyse_states.py` |
+| Table IV | `results/tables/table3_intervention.md`, `intervention_test.md` | `analyse_intervention.py` |
+| Table V | `results/tables/lunar_table_auroc.md`, `lunar_hypothesis_tests.md` | `lunar_analyse.py` |
+| LunarLander reproduction and crash rates (text) | `results/tables/lunar_table_reproduction.md`, `lunar_failure_rates.md` | `lunar_analyse.py` |
+| Exploratory numbers (spread − speed, independent H3, run times) | `results/tables/lunar_exploratory.md` | `lunar_exploratory.py` |
+| Fig. 1 | `figures/fig2_difficulty` | `analyse_perturbation.py` |
+| Fig. 2 | `figures/fig3_auroc_with_boundary` | `analyse_states.py` |
+| Fig. 3 | `figures/fig4_example_episode` | `analyse_states.py` |
+| Fig. 4 | `figures/fig5_intervention` | `analyse_intervention.py` |
+| Fig. 5 | `figures/lunar_fig_learning_curves` | `lunar_analyse.py` |
+| Fig. 6 | `figures/lunar_fig_auroc` | `lunar_analyse.py` |
+| Fig. 7 | `figures/lunar_fig_example_episode` | `lunar_analyse.py` |
+
+File names keep the numbering used while the experiments were run, which differs from the paper's.
+
 ## Settings
 
 - Seeds 0–9 for each algorithm; test episodes start from reset seeds 10000–10019.

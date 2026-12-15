@@ -4,9 +4,9 @@ echo === 1/4 Replaying test episodes to record states, checking best_model.zip (
 python scripts\replay_states.py || goto :error
 echo === 2/4 Physical baselines and within-episode AUROC ===
 python scripts\analyse_states.py || goto :error
-echo === 3/4 Re-drawing Figure 2 with bootstrap intervals ===
+echo === 3/4 Re-drawing fig2_difficulty with bootstrap intervals ===
 python scripts\analyse_perturbation.py || goto :error
-echo === 4/4 Re-making Table 3 with fixed bootstrap seed ===
+echo === 4/4 Re-making table3_intervention with fixed bootstrap seed ===
 python scripts\analyse_intervention.py || goto :error
 echo.
 echo ALL DONE. New results in results\tables: table4_physical_timing.md, physical_timing_tests.md,
