@@ -85,7 +85,7 @@ Exploratory analyses added after the pre-registered results (spread minus speed;
 python scripts/lunar_exploratory.py                 # results/tables/lunar_exploratory.md
 ```
 
-Every analysis script reads only the raw files in `results/raw/`, so tables and figures can be regenerated without retraining by running the `analyse_*` scripts.
+Every analysis script reads only the raw files in `results/raw/`, so tables and figures can be regenerated without retraining by running the `analyse_*` scripts. As a check, a fresh clone of this repository regenerated every table in `results/tables/` identically by running `analyse_baseline.py`, `analyse_perturbation.py`, `analyse_states.py`, `analyse_intervention.py`, `lunar_analyse.py` and `lunar_exploratory.py` (no retraining).
 
 ## Repository layout
 
@@ -97,6 +97,7 @@ Every analysis script reads only the raw files in `results/raw/`, so tables and 
 | `results/raw/perturbation/` | per-step signals and labels for the pilot and main tests (`.npz`) |
 | `results/raw/intervention/` | per-model results of the follow-up (`.csv`) |
 | `results/raw/states/` | replayed states and observations for every CartPole test step (`.npz`) |
+| `logs/` | first smoke-test run of RL Zoo (QR-DQN on CartPole, before the experiments); not used in the paper |
 | `results/raw/lunar/` | LunarLander training logs (`baseline/`) and per-step test logs (`test/pilot`, `test/main`) |
 | `results/tables/` | all tables and statistical tests reported in the paper |
 | `figures/` | all figures; the paper uses `fig2_difficulty`, `fig3_auroc_with_boundary`, `fig4_example_episode`, `fig5_intervention`, `lunar_fig_auroc` and `lunar_fig_example_episode` |
