@@ -79,6 +79,12 @@ run_lunar.bat
 
 which runs `python scripts/run_baseline.py --config configs/lunar_baseline.yml` (10 seeds x {QR-DQN, DQN}, 100,000 steps each, RL Zoo's tuned settings), `python scripts/lunar_test.py --stage pilot` (chooses shift levels from failure rates only; writes `configs/lunar_levels.yml`), `python scripts/lunar_test.py --stage main` (logs signals and observations at every test step; also plays each run's `best_model.zip`) and `python scripts/lunar_analyse.py` (`results/tables/lunar_*.md`, `lunar_auroc_per_seed.csv`, `figures/lunar_fig_*`). The LunarLander pilot training runs made before the pre-registration are not part of the results.
 
+Exploratory analyses added after the pre-registered results (spread minus speed; H3 with the environments resampled independently; training times from the run log):
+
+```
+python scripts/lunar_exploratory.py                 # results/tables/lunar_exploratory.md
+```
+
 Every analysis script reads only the raw files in `results/raw/`, so tables and figures can be regenerated without retraining by running the `analyse_*` scripts.
 
 ## Repository layout
@@ -136,7 +142,7 @@ The spread matches the ensemble and the zero-cost distance to the boundary, and 
 | Impact risk (primary physical) | 0.65 [0.61, 0.69] | 0.79 [0.75, 0.82] |
 | Speed | 0.78 [0.75, 0.82] | 0.79 [0.76, 0.82] |
 
-H1 spread − impact risk 0.16 [0.10, 0.21]; H2 spread − own gap 0.15 [0.11, 0.18]; H3 advantage over CartPole 0.15 [0.08, 0.21]: all supported. Exploratory, not pre-registered: spread − speed 0.03 [−0.00, 0.06]. Reproduction: last evaluation QR-DQN 207.3 ± 83.0 (reference 168 ± 39), DQN 129.9 ± 96.9 (reference 195 ± 28).
+H1 spread − impact risk 0.16 [0.10, 0.21]; H2 spread − own gap 0.15 [0.11, 0.18]; H3 advantage over CartPole 0.15 [0.08, 0.21]: all supported. Exploratory, not pre-registered (`results/tables/lunar_exploratory.md`): spread − speed 0.03 [−0.00, 0.06]; H3 with the environments resampled independently 0.15 [0.08, 0.22]. Reproduction: last evaluation QR-DQN 207.3 ± 83.0 (reference 168 ± 39), DQN 129.9 ± 96.9 (reference 195 ± 28).
 
 ## Limitations
 
