@@ -1,12 +1,16 @@
 # Can a Distributional Agent Warn Before It Fails?
 
-Code and data for the coursework paper *"Can a Distributional Agent Warn Before It Fails? QR-DQN Quantile Spread as a Failure Signal When the Failure Boundary Is and Is Not Visible"*, BIOE70077 Reinforcement Learning for Bioengineers, Imperial College London, 2026–27. Author: Wenzhuo Dong.
+Code and data for the coursework paper *"Can a Distributional Agent Warn Before It Fails? QR-DQN Quantile Spread as a Failure Signal When the Failure Boundary Is and Is Not Explicit"*, BIOE70077 Reinforcement Learning for Bioengineers, Imperial College London, 2026–27. Author: Wenzhuo Dong.
+
+Repository: https://github.com/AD28256/qrdqn-uncertainty. The paper names the exact commit it was produced from on its first page and in its Code and Data Availability section.
+
+**Supplementary zip vs repository.** The supplementary zip submitted with the paper contains everything in the repository except the trained model files (`.zip`) and the `logs/` folder, which the coursework brief asks not to include. Both are in the online repository. No analysis script needs them: every table and figure is regenerated from the raw files in `results/raw/`.
 
 ## Task
 
 QR-DQN and DQN agents are trained on Gymnasium `CartPole-v1` (failure = an observed variable crosses a known limit) and `LunarLander-v3` (failure = a crash, not a threshold on any one observed variable), then tested, without retraining, under shifted dynamics or observation noise. At every step these warning signals are logged:
 
-- **Quantile spread** of QR-DQN (standard deviation of the 10 return quantiles of the chosen action) — the signal under study;
+- **Quantile spread** of QR-DQN (standard deviation of the return quantiles of the chosen action; 10 quantiles on CartPole and 170 on LunarLander, as set by RL Zoo) — the signal under study;
 - **Action gap** (best minus second-best action value), for DQN and QR-DQN — control 1;
 - **Ensemble disagreement** across 10 DQN seeds — control 2;
 - **Physical signals**, zero cost, from the observed state — control 3: on CartPole the distance to the boundary max(|θ|/12°, |x|/2.4); on LunarLander impact risk max(0, −v_y)/max(y, 0.05) (primary), |tilt| and speed.
@@ -93,14 +97,14 @@ Every analysis script reads only the raw files in `results/raw/`, so tables and 
 |---|---|
 | `configs/` | experiment settings (`baseline.yml`, `perturbation.yml`, `intervention.yml`), the levels chosen in the pilot, and the resolved RL Zoo hyperparameters |
 | `scripts/` | run and analysis scripts |
-| `results/raw/baseline/` | training logs, evaluation files and trained models for each algorithm and seed; `system_info.json` |
+| `results/raw/baseline/` | training logs, evaluation files and trained models (models in the online repository only, not in the supplementary zip) for each algorithm and seed; `system_info.json` |
 | `results/raw/perturbation/` | per-step signals and labels for the pilot and main tests (`.npz`) |
 | `results/raw/intervention/` | per-model results of the follow-up (`.csv`) |
 | `results/raw/states/` | replayed states and observations for every CartPole test step (`.npz`) |
-| `logs/` | first smoke-test run of RL Zoo (QR-DQN on CartPole, before the experiments); not used in the paper |
-| `results/raw/lunar/` | LunarLander training logs (`baseline/`) and per-step test logs (`test/pilot`, `test/main`) |
+| `logs/` | first smoke-test run of RL Zoo (QR-DQN on CartPole, before the experiments); not used in the paper; online repository only, not in the supplementary zip |
+| `results/raw/lunar/` | LunarLander training logs and trained models (models in the online repository only) (`baseline/`) and per-step test logs (`test/pilot`, `test/main`) |
 | `results/tables/` | all tables and statistical tests reported in the paper |
-| `figures/` | all figures; the paper uses `fig2_difficulty`, `fig3_auroc_with_boundary`, `fig4_example_episode`, `fig5_intervention`, `lunar_fig_auroc` and `lunar_fig_example_episode` |
+| `figures/` | all figures; the paper uses `fig2_difficulty`, `fig3_auroc_with_boundary`, `fig4_example_episode`, `fig5_intervention`, `lunar_fig_learning_curves`, `lunar_fig_auroc` and `lunar_fig_example_episode` (see the table below) |
 
 ## Which script makes each table and figure in the paper
 
